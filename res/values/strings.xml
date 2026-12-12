@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">韩小圈广告助手</string>
+    <string name="service_label">韩小圈广告跳过服务</string>
+    <string name="service_desc">仅在韩小圈前台识别广告按钮和广告位。自动点击明确的跳过或关闭广告按钮，可遮挡启动画面及识别到的广告区域。只在本机处理，随时可暂停。</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <color name="paper">#F4F6FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#16243B</color>
+    <color name="subtle">#4B5B70</color>
+    <color name="accent">#006650</color>
+    <color name="onaccent">#FFFFFF</color>
+    <color name="wash">#E1F5EE</color>
+    <color name="danger">#9C3518</color>
+</resources>

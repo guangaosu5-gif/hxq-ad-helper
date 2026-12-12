@@ -1,0 +1,33 @@
+# Local signing keys & secrets (NEVER commit)
+*.keystore
+*.jks
+*.p12
+*.pem
+build.bat
+
+# Build outputs, APKs & release artifacts
+build/
+build-v2/
+release/
+*.apk
+*.idsig
+*.zip
+
+# Local ADB test scripts & screenshots
+verify_device.py
+phone_test.py
+start_test.py
+review_ui.py
+install_state.py
+check_env.sh
+*.png
+*.jpg
+*.log
+
+# Python / IDE / OS noise
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
