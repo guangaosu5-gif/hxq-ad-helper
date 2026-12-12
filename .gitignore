@@ -10,6 +10,7 @@ build/
 build-v2/
 release/
 *.apk
+!docs/downloads/*.apk
 *.idsig
 *.zip
 

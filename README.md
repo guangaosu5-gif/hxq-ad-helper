@@ -25,7 +25,8 @@
 ## 安装与使用
 
 ### 1. 下载安装
-前往本仓库的 [Releases](../../releases) 页面下载最新版 `韩小圈广告助手-x.x.apk`（支持 **Android 10 及以上**；页面遮挡需 **Android 14+**）。
+- **在线下载站（推荐，打开即选版本下载）**：https://guangaosu5-gif.github.io/hxq-ad-helper/
+- 也可前往本仓库的 [Releases](../../releases) 页面下载最新版 `hxq-ad-helper-x.x.apk`（支持 **Android 10 及以上**；页面遮挡需 **Android 14+**）。
 
 ### 2. 启用步骤
 1. 打开助手，点击 **「开启本地过滤」** 并允许系统 VPN 连接请求。

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>韩小圈广告助手 · 官方开源下载</title>
+  <meta name="description" content="韩小圈广告助手：免 Root、开源、轻量级 Android 本地 DNS 广告过滤与页面辅助工具，支持 Android 10 及以上。" />
+  <link rel="icon" type="image/webp" href="./icon.webp" />
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --bg-accent: radial-gradient(circle at 18% 10%, rgba(16, 185, 129, 0.14), transparent 46%),
+                   radial-gradient(circle at 86% 18%, rgba(5, 150, 105, 0.10), transparent 42%);
+      --card: #ffffff;
+      --card-muted: #f8fbfa;
+      --border: #e1ece8;
+      --ink: #102134;
+      --subtle: #4b5e73;
+      --accent: #006e56;
+      --accent-hover: #005946;
+      --accent-soft: #e2f5ee;
+      --on-accent: #ffffff;
+      --shadow: 0 12px 32px rgba(16, 33, 52, 0.06);
+      --radius: 22px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c141d;
+        --bg-accent: radial-gradient(circle at 18% 10%, rgba(16, 185, 129, 0.16), transparent 46%),
+                     radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.10), transparent 42%);
+        --card: #152130;
+        --card-muted: #1b2a3c;
+        --border: #26394e;
+        --ink: #eef4fb;
+        --subtle: #a7bacf;
+        --accent: #34d399;
+        --accent-hover: #52e0ad;
+        --accent-soft: rgba(52, 211, 153, 0.14);
+        --on-accent: #062a20;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+    .nav-links {
+      display: inline-flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .nav-links a {
+      color: var(--subtle);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px 30px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .app-icon {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      box-shadow: 0 12px 28px rgba(0, 110, 86, 0.16);
+      display: block;
+      margin: 0 auto 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 5vw, 34px);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .tagline {
+      margin: 0 auto 16px;
+      max-width: 560px;
+      color: var(--subtle);
+      font-size: 15px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge.neutral {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    .download-box {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .version-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .version-picker label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+    .version-select {
+      flex: 1;
+      min-width: 210px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .version-select:focus { border-color: var(--accent); }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .cta-row { grid-template-columns: 1fr; }
+      .hero { padding: 28px 18px 24px; }
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 6px 18px rgba(0, 110, 86, 0.22);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .meta-strip {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 16px;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    .meta-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .sha-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--subtle);
+      word-break: break-all;
+      text-align: left;
+    }
+
+    section { margin-top: 28px; }
+    .section-title {
+      font-size: 19px;
+      margin: 0 0 14px 4px;
+      font-weight: 700;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 740px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--subtle);
+    }
+    .pill-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+    .step-badge {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    .step strong { display: block; margin-bottom: 3px; font-size: 15px; }
+    .step span { font-size: 13.5px; color: var(--subtle); display: block; }
+
+    .notes {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: var(--subtle);
+    }
+    .notes ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    .notes li { margin-bottom: 6px; }
+
+    .release-list {
+      display: grid;
+      gap: 10px;
+    }
+    .release-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .release-info strong { font-size: 15px; }
+    .release-info small { display: block; color: var(--subtle); font-size: 12.5px; margin-top: 2px; }
+    .release-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--card);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="./icon.webp" alt="韩小圈广告助手图标" />
+        <span>韩小圈广告助手</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#guide">安装指南</a>
+        <a href="#releases">版本列表</a>
+        <a href="https://github.com/guangaosu5-gif/hxq-ad-helper" target="_blank" rel="noopener">GitHub 源码</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <img class="app-icon" src="./icon.webp" alt="韩小圈广告助手" />
+        <h1>韩小圈广告助手</h1>
+        <p class="tagline">轻量、开源、免 Root 的 Android 单应用本地 DNS 过滤与页面辅助工具。不改原版安装包，普通网络与视频直连，所有处理均在本机完成。</p>
+
+        <div class="badges">
+          <span class="badge" id="latestBadge">最新版本 v2.4</span>
+          <span class="badge neutral" id="sizeBadge">106 KB</span>
+          <span class="badge neutral">Android 10–16</span>
+          <span class="badge neutral">147 条广告规则</span>
+          <span class="badge neutral">MIT 开源</span>
+        </div>
+
+        <div class="download-box">
+          <div class="version-picker">
+            <label for="versionSelect">选择下载版本</label>
+            <select id="versionSelect" class="version-select" aria-label="选择下载版本"></select>
+          </div>
+
+          <div class="cta-row">
+            <a id="primaryDownload" class="btn btn-primary" href="./downloads/hxq-ad-helper-2.4.apk" download="韩小圈广告助手-2.4.apk">
+              ⬇ 立即下载 APK（直连线路）
+            </a>
+            <a id="githubDownload" class="btn btn-secondary" href="https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.4/hxq-ad-helper-2.4.apk" target="_blank" rel="noopener">
+              GitHub Releases 线路
+            </a>
+          </div>
+
+          <div class="meta-strip">
+            <span id="versionMeta">包名 com.hxq.adskip · 无需 Root</span>
+            <button type="button" class="meta-btn" id="copyShaBtn">复制 SHA-256</button>
+            <button type="button" class="meta-btn" id="copyUrlBtn">复制本页链接</button>
+          </div>
+
+          <div class="sha-bar" id="shaBox">
+            SHA-256: 791609669e9f10013754aca9426879a7cd7dc067218d6466a2fda08a48484ced
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h2 class="section-title">核心能力</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="pill-num">147</div>
+            <h3>单应用本地 DNS 过滤</h3>
+            <p>仅接管韩小圈的虚拟 DNS 查询（192.0.2.2/32），开屏、暂停与信息流广告在加载前拦断，视频流与其他 App 原路直连不降速。</p>
+          </div>
+          <div class="card">
+            <div class="pill-num">30s</div>
+            <h3>一键放行解锁 1080P</h3>
+            <p>看剧时下拉通知栏点「放行30秒解锁1080P」即可拉起激励广告，1 秒短负缓存即点即用，30 秒到期自动恢复全部拦截。</p>
+          </div>
+          <div class="card">
+            <div class="pill-num">UI</div>
+            <h3>页面辅助与广告遮挡</h3>
+            <p>可选无障碍服务：严格白名单自动点跳过/关闭广告与右下角红包浮窗；Android 14+ 支持窗口级遮挡开屏与广告位。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide">
+        <h2 class="section-title">3 步快速启用</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-badge">1</div>
+            <div>
+              <strong>安装并开启本地过滤</strong>
+              <span>保留原版韩小圈，直接下载安装本助手（约 106 KB）。打开后点击「开启本地过滤」并确认系统 VPN 弹窗，看到绿色「本地过滤已开启」即可生效。</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-badge">2</div>
+            <div>
+              <strong>（可选）开启页面辅助与受限设置</strong>
+              <span>Android 13–16 侧载安装后，先点助手内的「打开应用信息（允许受限设置）」→ 右上角「⋮」→「允许受限设置」，再返回点「打开无障碍设置」开启「韩小圈广告跳过服务」。</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-badge">3</div>
+            <div>
+              <strong>（强烈建议）关闭韩小圈摇一摇与关联跳转权限</strong>
+              <span>在手机「设置 → 应用管理 → 韩小圈 → 权限管理」中，将「获取设备动作与方向 / 传感器」设为拒绝、将「打开其他应用 / 关联启动」设为拒绝或询问，彻底杜绝自动跳转第三方 App。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="releases">
+        <h2 class="section-title">全部版本下载（自动同步 GitHub Releases）</h2>
+        <div class="release-list" id="releaseList"></div>
+      </section>
+
+      <section>
+        <h2 class="section-title">使用须知与隐私说明</h2>
+        <div class="notes">
+          <ul>
+            <li><strong>关于 1080P（免费）与剧集解锁</strong>：由韩小圈服务端校验激励广告完播后下发，无法绕过；需要解锁时下拉通知栏点「放行30秒解锁1080P」即可。</li>
+            <li><strong>关于私人 DNS 与后台保活</strong>：若手机设置了自定义「私人 DNS」，请改为关闭或自动；国产 ROM（澎湃 OS / OriginOS / ColorOS 等）请给本助手设为省电无限制。</li>
+            <li><strong>隐私保障</strong>：仅申请 4 项最小权限，无远程代理、无统计上报、不记录访问域名，全部代码在 GitHub 公开可审。</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        开源仓库：<a href="https://github.com/guangaosu5-gif/hxq-ad-helper" target="_blank" rel="noopener">guangaosu5-gif/hxq-ad-helper</a>
+        · <a href="https://github.com/guangaosu5-gif/hxq-ad-helper/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const REPO = 'guangaosu5-gif/hxq-ad-helper';
+    const LOCAL_BUNDLED = {
+      tag: 'v2.4',
+      name: 'v2.4（当前推荐 · 147 条规则 + 30秒放行 + 新图标）',
+      date: '2026-12-12',
+      size: '106 KB',
+      sha256: '791609669e9f10013754aca9426879a7cd7dc067218d6466a2fda08a48484ced',
+      directUrl: './downloads/hxq-ad-helper-2.4.apk',
+      githubUrl: `https://github.com/${REPO}/releases/download/v2.4/hxq-ad-helper-2.4.apk`,
+      releaseUrl: `https://github.com/${REPO}/releases/tag/v2.4`,
+      filename: '韩小圈广告助手-2.4.apk',
+      summary: '实机流量审计新增 34 条广告域名（共 147 条）、自动关闭右下角红包浮窗、30 秒一键放行解锁 1080P、1 秒短负缓存与白玉翠绿立体环图标。'
+    };
+
+    let versions = [LOCAL_BUNDLED];
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    };
+
+    function formatSize(bytes) {
+      if (!bytes) return '约 106 KB';
+      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function applySelected(v) {
+      $('latestBadge').textContent = '已选版本 ' + v.tag;
+      $('sizeBadge').textContent = v.size;
+      const p = $('primaryDownload');
+      p.href = v.directUrl || v.githubUrl;
+      p.setAttribute('download', v.filename || `hxq-ad-helper-${v.tag}.apk`);
+      p.textContent = v.directUrl
+        ? `⬇ 立即下载 ${v.tag} 安装包（直连线路）`
+        : `⬇ 立即下载 ${v.tag} 安装包`;
+      $('githubDownload').href = v.githubUrl || v.releaseUrl;
+      $('versionMeta').textContent = `包名 com.hxq.adskip · 发布于 ${v.date}`;
+      $('shaBox').textContent = v.sha256 ? `SHA-256: ${v.sha256}` : `发布页：${v.releaseUrl}`;
+      $('copyShaBtn').style.display = v.sha256 ? '' : 'none';
+      $('copyShaBtn').dataset.sha = v.sha256 || '';
+    }
+
+    function renderAll() {
+      const select = $('versionSelect');
+      select.innerHTML = '';
+      versions.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${v.tag} · ${v.size}${idx === 0 ? '（最新）' : ''}`;
+        select.appendChild(opt);
+      });
+      applySelected(versions[0]);
+
+      const list = $('releaseList');
+      list.innerHTML = '';
+      versions.forEach((v) => {
+        const item = document.createElement('div');
+        item.className = 'release-item';
+        const info = document.createElement('div');
+        info.className = 'release-info';
+        const strong = document.createElement('strong');
+        strong.textContent = `${v.tag} · ${v.size}`;
+        const small = document.createElement('small');
+        small.textContent = `${v.date} · ${v.summary}`;
+        info.append(strong, small);
+
+        const actions = document.createElement('div');
+        actions.className = 'release-actions';
+        if (v.directUrl) {
+          const a1 = document.createElement('a');
+          a1.className = 'btn btn-primary btn-sm';
+          a1.href = v.directUrl;
+          a1.setAttribute('download', v.filename);
+          a1.textContent = '直连下载';
+          actions.appendChild(a1);
+        }
+        const a2 = document.createElement('a');
+        a2.className = v.directUrl ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+        a2.href = v.githubUrl || v.releaseUrl;
+        a2.target = '_blank';
+        a2.rel = 'noopener';
+        a2.textContent = 'GitHub 下载';
+        actions.appendChild(a2);
+
+        item.append(info, actions);
+        list.appendChild(item);
+      });
+    }
+
+    $('versionSelect').addEventListener('change', (e) => {
+      const v = versions[Number(e.target.value)];
+      if (v) applySelected(v);
+    });
+
+    $('copyShaBtn').addEventListener('click', async () => {
+      const sha = $('copyShaBtn').dataset.sha;
+      if (!sha) return;
+      try {
+        await navigator.clipboard.writeText(sha);
+        toast('已复制 SHA-256 校验值');
+      } catch {
+        toast('请手动长按复制下方校验值');
+      }
+    });
+
+    $('copyUrlBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        toast('已复制下载页链接');
+      } catch {
+        toast('请直接复制浏览器地址栏链接');
+      }
+    });
+
+    renderAll();
+
+    // Auto-sync newer releases published on GitHub Releases
+    fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!Array.isArray(data) || !data.length) return;
+        const parsed = data
+          .filter((rel) => !rel.draft)
+          .map((rel) => {
+            const apk = (rel.assets || []).find((a) => a.name.endsWith('.apk'));
+            const isBundled = rel.tag_name === LOCAL_BUNDLED.tag;
+            return {
+              tag: rel.tag_name,
+              name: rel.name || rel.tag_name,
+              date: (rel.published_at || '').slice(0, 10) || LOCAL_BUNDLED.date,
+              size: apk ? formatSize(apk.size) : LOCAL_BUNDLED.size,
+              sha256: isBundled ? LOCAL_BUNDLED.sha256 : '',
+              directUrl: isBundled ? LOCAL_BUNDLED.directUrl : '',
+              githubUrl: apk ? apk.browser_download_url : rel.html_url,
+              releaseUrl: rel.html_url,
+              filename: (apk && apk.label) || (apk && apk.name) || `hxq-ad-helper-${rel.tag_name}.apk`,
+              summary: isBundled
+                ? LOCAL_BUNDLED.summary
+                : (rel.body || '').replace(/[#*`>-]/g, '').split('\n').map((s) => s.trim()).find((s) => s.length > 6) || '点击右侧按钮下载该版本安装包'
+            };
+          });
+        if (parsed.length) {
+          versions = parsed;
+          renderAll();
+        }
+      })
+      .catch(() => { /* Keep embedded v2.4 fallback cleanly */ });
+  </script>
+</body>
+</html>
