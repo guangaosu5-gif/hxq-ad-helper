@@ -26,10 +26,16 @@ import android.widget.Toast;
 
 public final class MainActivity extends Activity {
     private static final int VPN_REQUEST = 91;
-    private TextView filterState, stats, serviceState, actions, message, restrictedHint;
-    private Button vpn, bypass, launch, appInfo;
+    private static final long AUTO_CHECK_MS = 30 * 60 * 1000L;
+    private ScrollView scroll;
+    private LinearLayout updateCard;
+    private TextView filterState, stats, serviceState, actions, message, restrictedHint, updateTitle, updateNotes;
+    private Button vpn, bypass, launch, appInfo, checkUpdate, downloadUpdate, openSite;
     private SharedPreferences prefs;
-    private boolean waiting, available, configured;
+    private boolean waiting, available, configured, checkingUpdate;
+    private UpdateChecker.Info latestUpdate;
+    private int versionCode = 8;
+    private String versionName = "2.6";
     private final Runnable tick = new Runnable() {
         public void run() { render(); filterState.postDelayed(this, 1000); }
     };
@@ -37,7 +43,12 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         prefs = getSharedPreferences("cfg", MODE_PRIVATE);
-        ScrollView scroll = new ScrollView(this);
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            versionCode = (int)info.getLongVersionCode();
+            if (info.versionName != null) versionName = info.versionName;
+        } catch (RuntimeException | android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        scroll = new ScrollView(this);
         scroll.setClipToPadding(false);
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
@@ -50,7 +61,16 @@ public final class MainActivity extends Activity {
         page.setPadding(dp(20), dp(24), dp(20), dp(32));
         scroll.addView(page);
         text(page, "韩小圈广告助手", 25, R.color.ink, true);
-        text(page, "仅作用于韩小圈  ·  2.5", 14, R.color.subtle, false);
+        text(page, "仅作用于韩小圈  ·  " + versionName, 14, R.color.subtle, false);
+
+        updateCard = card(page);
+        updateCard.setVisibility(View.GONE);
+        updateTitle = text(updateCard, "发现新版本", 18, R.color.accent, true);
+        updateNotes = text(updateCard, "", 14, R.color.subtle, false);
+        downloadUpdate = button(updateCard, "下载安装包（覆盖更新）", true, v -> {
+            if (latestUpdate != null) openUrl(latestUpdate.downloadUrl);
+        });
+        openSite = button(updateCard, "打开下载站查看版本", false, v -> openUrl(latestUpdate != null ? latestUpdate.pageUrl : UpdateChecker.SITE_URL));
 
         LinearLayout dns = card(page);
         filterState = text(dns, "本地过滤", 19, R.color.ink, true);
@@ -93,8 +113,11 @@ public final class MainActivity extends Activity {
             try { if (i != null) startActivity(i); else toast("未找到韩小圈"); }
             catch (RuntimeException e) { toast("请从桌面打开韩小圈"); }
         });
+        checkUpdate = button(page, "检查更新（当前 " + versionName + "）", false, v -> checkForUpdates(true));
         text(page, "部分内置推广仍可能显示。若视频卡在加载页，可先停止过滤。1080P 与会员权益以韩小圈实际提供为准。", 13, R.color.subtle, false);
         setContentView(scroll);
+        long lastCheck = prefs.getLong("last_update_check", 0L);
+        if (System.currentTimeMillis() - lastCheck >= AUTO_CHECK_MS) checkForUpdates(false);
     }
 
     private boolean serviceSelected() {
@@ -127,6 +150,13 @@ public final class MainActivity extends Activity {
         bypass.setVisibility(up ? View.VISIBLE : View.GONE);
         String bLabel = left > 0 ? "立即恢复拦截（剩余 " + left + " 秒）" : "放行 30 秒（解锁 1080P）";
         if (!bLabel.contentEquals(bypass.getText())) bypass.setText(bLabel);
+        String proxy = systemProxy();
+        if (proxy != null) {
+            message.setText("检测到系统全局 HTTP 代理（" + proxy + "），可能导致广告绕过过滤或视频极慢，建议关闭系统代理。");
+            message.setVisibility(View.VISIBLE);
+        } else if (message.getVisibility() == View.VISIBLE && message.getText().toString().startsWith("检测到系统全局 HTTP 代理")) {
+            message.setVisibility(View.GONE);
+        }
         int bad = FilterService.failed.get();
         stats.setText(up ? "已拦 " + FilterService.denied.get() + " 次  ·  放行 " + FilterService.passed.get() + " 次  ·  异常 " + bad + " 次"
                 : "内置 " + DnsPacket.ruleCount() + " 条广告域名规则");
@@ -179,9 +209,62 @@ public final class MainActivity extends Activity {
         } catch (RuntimeException e) { toast("操作失败，请重试"); }
     }
 
+    private String systemProxy() {
+        try {
+            String p = Settings.Global.getString(getContentResolver(), Settings.Global.HTTP_PROXY);
+            if (p != null && !p.isEmpty() && !p.equals(":0")) return p;
+            String host = Settings.Global.getString(getContentResolver(), "global_http_proxy_host");
+            String port = Settings.Global.getString(getContentResolver(), "global_http_proxy_port");
+            if (host != null && !host.isEmpty() && port != null && !port.isEmpty() && !port.equals("0")) return host + ":" + port;
+        } catch (RuntimeException ignored) { }
+        return null;
+    }
+
     private void startFilter() {
         try { startForegroundService(new Intent(this, FilterService.class).setAction(FilterService.START)); }
         catch (RuntimeException e) { error("本地过滤启动失败，请检查 VPN 设置"); }
+    }
+
+    private void checkForUpdates(boolean manual) {
+        if (checkingUpdate) return;
+        checkingUpdate = true;
+        if (manual) {
+            checkUpdate.setEnabled(false);
+            checkUpdate.setText("正在检查更新…");
+        }
+        new Thread(() -> {
+            UpdateChecker.Info info = UpdateChecker.fetchLatest(versionCode, versionName);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                checkingUpdate = false;
+                checkUpdate.setEnabled(true);
+                checkUpdate.setText("检查更新（当前 " + versionName + "）");
+                if (info == null) {
+                    if (manual) toast("检查更新失败，请检查网络或稍后重试");
+                    return;
+                }
+                prefs.edit().putLong("last_update_check", System.currentTimeMillis()).apply();
+                if (UpdateChecker.isNewer(info, versionCode, versionName)) {
+                    latestUpdate = info;
+                    updateTitle.setText("发现新版本 v" + info.version);
+                    updateNotes.setText(info.notes);
+                    downloadUpdate.setText("下载 v" + info.version + "（直接覆盖更新）");
+                    updateCard.setVisibility(View.VISIBLE);
+                    if (manual) {
+                        scroll.smoothScrollTo(0, 0);
+                        toast("发现新版本 v" + info.version);
+                    }
+                } else {
+                    updateCard.setVisibility(View.GONE);
+                    if (manual) toast("当前已是最新版本（" + versionName + "）");
+                }
+            });
+        }, "UpdateCheck").start();
+    }
+
+    private void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.safeUrl(url, UpdateChecker.SITE_URL)))); }
+        catch (RuntimeException e) { toast("未找到浏览器，请手动访问下载站"); }
     }
     private void error(String s) { message.setText(s); message.setVisibility(View.VISIBLE); }
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

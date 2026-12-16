@@ -130,5 +130,16 @@ public class Verify {
         check(!AdRules.curtain(36,7,7,100,12000,true,false),"toggle off");
         check(!AdRules.curtain(33,7,7,100,12000,true,true),"old Android");
         System.out.println("UI rule checks: " + (tests-n) + "; all passed");
+        int u = tests;
+        check(UpdateChecker.compareVersion("2.6", "2.5") > 0 && UpdateChecker.compareVersion("v2.10", "2.6") > 0, "version compare newer");
+        check(UpdateChecker.compareVersion("v2.6", "2.6") == 0 && UpdateChecker.compareVersion("2.5", "2.6") < 0, "version compare equal/older");
+        UpdateChecker.Info p = UpdateChecker.parsePagesJson("{\"versionCode\":9,\"versionName\":\"2.7\",\"downloadUrl\":\"https://guangaosu5-gif.github.io/hxq-ad-helper/downloads/hxq-ad-helper-2.7.apk\",\"pageUrl\":\"https://guangaosu5-gif.github.io/hxq-ad-helper/\",\"notes\":\"新增自动检查更新\\n修复若干问题\"}");
+        check(p != null && p.code == 9 && p.version.equals("2.7") && UpdateChecker.isNewer(p, 8, "2.6") && !UpdateChecker.isNewer(p, 9, "2.7"), "pages json parse");
+        UpdateChecker.Info g = UpdateChecker.parseGithubRelease("{\"tag_name\":\"v2.8\",\"html_url\":\"https://github.com/guangaosu5-gif/hxq-ad-helper/releases/tag/v2.8\",\"body\":\"## v2.8\\n- 优化拦截速度\",\"assets\":[{\"browser_download_url\":\"https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.8/hxq-ad-helper-2.8.apk\"}]}");
+        check(g != null && g.version.equals("2.8") && g.downloadUrl.endsWith(".apk") && UpdateChecker.isNewer(g, 8, "2.6"), "github release parse");
+        check(UpdateChecker.safeUrl("https://evil.example/a.apk", UpdateChecker.SITE_URL).equals(UpdateChecker.SITE_URL), "reject untrusted update url");
+        check(UpdateChecker.safeUrl("https://guangaosu5-gif.github.io/hxq-ad-helper/downloads/a.apk", UpdateChecker.SITE_URL).endsWith("a.apk"), "allow pages url");
+        check(UpdateChecker.safeUrl("https://github.com/guangaosu5-gif/hxq-ad-helper/releases/tag/v2.6", UpdateChecker.SITE_URL).endsWith("v2.6"), "allow github url");
+        System.out.println("Update checker checks: " + (tests-u) + "; all passed");
     }
 }

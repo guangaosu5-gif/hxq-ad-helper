@@ -427,10 +427,10 @@
           </div>
 
           <div class="cta-row">
-            <a id="primaryDownload" class="btn btn-primary" href="./downloads/hxq-ad-helper-2.5.apk" download="韩小圈广告助手-2.5.apk">
+            <a id="primaryDownload" class="btn btn-primary" href="./downloads/hxq-ad-helper-2.6.apk" download="韩小圈广告助手-2.6.apk">
               ⬇ 立即下载 APK（直连线路）
             </a>
-            <a id="githubDownload" class="btn btn-secondary" href="https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.5/hxq-ad-helper-2.5.apk" target="_blank" rel="noopener">
+            <a id="githubDownload" class="btn btn-secondary" href="https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.6/hxq-ad-helper-2.6.apk" target="_blank" rel="noopener">
               GitHub Releases 线路
             </a>
           </div>
@@ -442,7 +442,7 @@
           </div>
 
           <div class="sha-bar" id="shaBox">
-            SHA-256: 151283b30e6f0f4d3b5c2a9c0e0320b708ff6ca26e16afad379caa5e2be48d8b
+            SHA-256: 2c29c440b11aead0c70dbeba8233057b0e9f0db2387db5f5df79f3707f4597cf
           </div>
         </div>
       </div>
@@ -525,16 +525,16 @@
   <script>
     const REPO = 'guangaosu5-gif/hxq-ad-helper';
     const LOCAL_BUNDLED = {
-      tag: 'v2.5',
-      name: 'v2.5（当前推荐 · 适配 MuMu 模拟器 + DNS 全面提速）',
+      tag: 'v2.6',
+      name: 'v2.6（当前推荐 · 应用内检查更新 + 模拟器直连检测）',
       date: '2026-12-16',
-      size: '106 KB',
-      sha256: '151283b30e6f0f4d3b5c2a9c0e0320b708ff6ca26e16afad379caa5e2be48d8b',
-      directUrl: './downloads/hxq-ad-helper-2.5.apk',
-      githubUrl: `https://github.com/${REPO}/releases/download/v2.5/hxq-ad-helper-2.5.apk`,
-      releaseUrl: `https://github.com/${REPO}/releases/tag/v2.5`,
-      filename: '韩小圈广告助手-2.5.apk',
-      summary: '修复 DNS 拦截回包超时 Bug（启动与加载全面提速）、适配 MuMu 等模拟器注入公共 DNS 过滤、修复 Android 15 遮挡层及剧集页底部广告自动关闭。'
+      size: '110 KB',
+      sha256: '2c29c440b11aead0c70dbeba8233057b0e9f0db2387db5f5df79f3707f4597cf',
+      directUrl: './downloads/hxq-ad-helper-2.6.apk',
+      githubUrl: `https://github.com/${REPO}/releases/download/v2.6/hxq-ad-helper-2.6.apk`,
+      releaseUrl: `https://github.com/${REPO}/releases/tag/v2.6`,
+      filename: '韩小圈广告助手-2.6.apk',
+      summary: '新增应用内自动/手动检查更新提示（一键覆盖更新）、新增系统全局 HTTP 代理检测提示，并延续 MuMu 模拟器适配与 DNS 零超时提速。'
     };
 
     let versions = [LOCAL_BUNDLED];
@@ -676,7 +676,7 @@
           renderAll();
         }
       })
-      .catch(() => { /* Keep embedded v2.5 fallback cleanly */ });
+      .catch(() => { /* Keep embedded v2.6 fallback cleanly */ });
   </script>
 </body>
 </html>

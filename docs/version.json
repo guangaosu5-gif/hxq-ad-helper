@@ -1,0 +1,7 @@
+{
+  "versionCode": 8,
+  "versionName": "2.6",
+  "downloadUrl": "https://guangaosu5-gif.github.io/hxq-ad-helper/downloads/hxq-ad-helper-2.6.apk",
+  "pageUrl": "https://guangaosu5-gif.github.io/hxq-ad-helper/",
+  "notes": "新增应用内检查更新（自动提醒 + 手动检查，一键覆盖升级）；新增系统全局 HTTP 代理检测提示；包含 MuMu 模拟器适配与 DNS 提速修复。"
+}
