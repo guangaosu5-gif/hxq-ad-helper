@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "2.6",
-  "downloadUrl": "https://guangaosu5-gif.github.io/hxq-ad-helper/downloads/hxq-ad-helper-2.6.apk",
+  "versionCode": 9,
+  "versionName": "2.7",
+  "downloadUrl": "https://guangaosu5-gif.github.io/hxq-ad-helper/downloads/hxq-ad-helper-2.7.apk",
   "pageUrl": "https://guangaosu5-gif.github.io/hxq-ad-helper/",
-  "notes": "新增应用内检查更新（自动提醒 + 手动检查，一键覆盖升级）；新增系统全局 HTTP 代理检测提示；包含 MuMu 模拟器适配与 DNS 提速修复。"
+  "notes": "移除「已隐藏广告 · 轻触显示」遮挡层，彻底避免误遮挡视频播放画面；保留开屏启动遮挡、本地 DNS 过滤、自动跳过与应用内检查更新。"
 }

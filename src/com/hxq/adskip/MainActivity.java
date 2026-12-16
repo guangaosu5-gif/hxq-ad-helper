@@ -34,8 +34,8 @@ public final class MainActivity extends Activity {
     private SharedPreferences prefs;
     private boolean waiting, available, configured, checkingUpdate;
     private UpdateChecker.Info latestUpdate;
-    private int versionCode = 8;
-    private String versionName = "2.6";
+    private int versionCode = 9;
+    private String versionName = "2.7";
     private final Runnable tick = new Runnable() {
         public void run() { render(); filterState.postDelayed(this, 1000); }
     };
@@ -91,7 +91,6 @@ public final class MainActivity extends Activity {
         setting(ui, "启用页面辅助", "enabled");
         if (Build.VERSION.SDK_INT >= 34) {
             setting(ui, "遮挡启动画面", "welcome");
-            setting(ui, "遮挡已识别的广告区域", "mask");
             text(ui, "启动遮挡最多 12 秒，进入首页自动消失。轻触遮挡层可显示原内容。", 13, R.color.subtle, false);
         }
         actions = text(ui, "", 13, R.color.subtle, false);

@@ -20,7 +20,7 @@ final class AdCover {
     private final Rect area = new Rect();
     private int parentId = -1;
 
-    boolean show(AccessibilityService service, int windowId, Rect box, boolean welcome, Runnable reveal) {
+    boolean show(AccessibilityService service, int windowId, Rect box, Runnable reveal) {
         if (parentId == windowId && host != null && area.equals(box)) return false;
         close();
         try {
@@ -29,8 +29,8 @@ final class AdCover {
             Context ui = service.createWindowContext(screen, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, null);
             host = new SurfaceControlViewHost(ui, screen, new android.os.Binder());
             TextView label = new TextView(ui);
-            label.setText(welcome ? "等待韩小圈首页\n\n轻触显示启动画面" : "已隐藏广告  ·  轻触显示");
-            label.setContentDescription(welcome ? "已遮挡启动画面，点按恢复显示" : "广告区域已遮挡，点按恢复显示");
+            label.setText("等待韩小圈首页\n\n轻触显示启动画面");
+            label.setContentDescription("已遮挡启动画面，点按恢复显示");
             label.setTextSize(14);
             label.setGravity(Gravity.CENTER);
             label.setTextColor(Color.WHITE);

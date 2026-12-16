@@ -98,15 +98,14 @@ public final class AdSkipService extends AccessibilityService {
             }
             boolean welcome = AdRules.curtain(Build.VERSION.SDK_INT, splash, page.id, now, welcomeUntil,
                     !page.prompt && !page.truncated, prefs.getBoolean("welcome", true));
-            Rect area = welcome ? page.frame : (prefs.getBoolean("mask", true) ? page.ad : null);
-            if ((welcome || !clicked) && Build.VERSION.SDK_INT >= 34 && area != null
+            if (welcome && Build.VERSION.SDK_INT >= 34
                     && (revealWindow != page.id || now >= showAfter) && foreground(page.id)) {
                 if (cover == null) cover = new AdCover();
                 int id = page.id;
-                if (cover.show(this, id, area, welcome, () -> {
+                if (cover.show(this, id, page.frame, () -> {
                     revealWindow = id; showAfter = SystemClock.uptimeMillis() + 60000;
                     hide(); note("本窗口暂停遮挡 60 秒");
-                })) { covers++; note("已请求遮挡识别到的广告区域"); }
+                })) { covers++; note("已请求遮挡启动画面"); }
             } else hide();
             if (clicked || cover != null || now < watchUntil) schedule(clicked ? 210 : (cover != null ? 500 : 320));
         } catch (RuntimeException e) {

@@ -8,7 +8,7 @@
 
 ---
 
-## 核心功能（v2.6）
+## 核心功能（v2.7）
 
 1. **单应用本地 DNS 过滤（`VpnService` · 适配真机与 MuMu 等模拟器）**
    - 仅通过 `addAllowedApplication("com.babycloud.hanju")` 接管韩小圈的虚拟主备 DNS（`192.0.2.2/32`、`192.0.2.3/32`）及模拟器系统层注入的公共 DNS 单主机路由（`119.29.29.29`、`223.5.5.5`、`114.114.114.114`、`8.8.8.8`、`10.0.2.3` 等 `/32`），**普通网络与视频流直连当前 Wi-Fi / 5G，其他所有 App 完全不受影响**。
@@ -18,7 +18,7 @@
    - 在**通知栏**与**助手首页**提供「放行 30 秒（解锁 1080P）」按钮，不退出视频、不断开 VPN 即可临时放行激励广告（同时自动暂停页面辅助），30 秒后自动恢复全广告拦截，也可随时点「立即恢复拦截」。
 3. **页面辅助（`AccessibilityService`，可选）**
    - 仅在韩小圈前台运行，严格按白名单自动点击明确广告跳过/关闭按钮、剧集页广告占位关闭（`unified_ad_close`）及右下角悬浮红包关闭按钮（`iv_float_close`），主动避让下载、支付、开通会员与激励奖励提示。
-   - **Android 14–16（含 Android 15 MuMu 模拟器）广告遮挡**：使用 `createWindowContext(TYPE_ACCESSIBILITY_OVERLAY)` + `SurfaceControlViewHost` + `attachAccessibilityOverlayToWindow` 遮挡启动页（最多 12 秒，进首页自动移除）与已识别广告位，轻触可暂时显示 60 秒。
+   - **Android 14–16（含 Android 15 MuMu 模拟器）启动遮挡**：使用 `createWindowContext(TYPE_ACCESSIBILITY_OVERLAY)` + `SurfaceControlViewHost` + `attachAccessibilityOverlayToWindow` 仅遮挡开屏启动页（最多 12 秒，进首页自动移除，轻触可显示原内容），不在播放页显示广告遮挡界面。
 4. **应用内检查更新 & 系统代理检测**
    - 启动时自动静默检查新版本（30 分钟节流），也支持在首页底部点击 **「检查更新」**；发现新版后顶部弹出更新卡片，一键直连下载覆盖升级（同签名无需卸载）。
    - 仅读取官方下载站 `version.json` / GitHub Releases 公开版本信息，严格校验跳转域名，不上传设备信息、不增加权限。
