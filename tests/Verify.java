@@ -63,6 +63,7 @@ public class Verify {
                 ByteBuffer neg = ByteBuffer.wrap(negative);
                 check(neg.getShort(36)==1 && neg.getShort(38)==0 && negative.length==nx.length+34 && neg.getShort(nx.length+2)==6
                     && neg.getInt(nx.length+6)==1 && neg.getInt(negative.length-4)==1,"DNS negative-cache TTL");
+                check(Arrays.equals(Arrays.copyOfRange(negative, 40, nx.length), Arrays.copyOfRange(nx, 40, nx.length)),"blockedReply preserves DNS question section");
                 check(nx[39]==0 && nx.length == in.length - (opt?11:0),"remove EDNS on local answer");
                 byte[] res = q.request.clone();
                 res[0] = 0; res[1]=0; res[2]=(byte)0x81; res[3]=(byte)0x80;
@@ -77,6 +78,17 @@ public class Verify {
         check(!DnsPacket.blocked("adserver-login.media.example") && !DnsPacket.blocked("video.vivo.com.cn")
                 && !DnsPacket.blocked("adserver.example") && !DnsPacket.blocked("cdn.adx.example"), "avoid partial labels");
         byte[] valid = query("ads.example",1,false);
+        for (int dstIp : new int[]{0xc0000202, 0xc0000203, 0x771d1d1d, 0xdf050505, 0x72727272, 0x08080808, 0x0a000203}) {
+            byte[] p = valid.clone();
+            ByteBuffer.wrap(p).putInt(16, dstIp);
+            DnsPacket q = DnsPacket.parse(p, p.length);
+            check(q != null, "accept routed dns ip " + Integer.toHexString(dstIp));
+            byte[] nx = q.blockedReply();
+            check(ByteBuffer.wrap(nx).getInt(12) == dstIp, "reply preserves queried dns ip");
+        }
+        byte[] nonDns = valid.clone();
+        ByteBuffer.wrap(nonDns).putInt(16, 0x01020304);
+        check(DnsPacket.parse(nonDns, nonDns.length) == null, "reject non-routed ip");
         for(int i : new int[]{0,6,9,19,23,25,30,33,40}) {
             byte[] p = valid.clone(); p[i]=(byte)255;
             check(DnsPacket.parse(p,p.length)==null,"invalid IP/UDP/DNS field at " + i);
@@ -104,8 +116,11 @@ public class Verify {
         check(button("","","pkg:id/unified_ad_close")==AdRules.CLOSE,"unified ad close");
         check(button("","","pkg:id/iv_float_close")==AdRules.CLOSE,"floating red packet close");
         check(button("打开APP","跳过广告","pkg:id/iv_ad_close")==AdRules.NONE,"conflicting labels");
-        check(AdRules.protectedPrompt("观看30s广告后播放剧集") && !AdRules.canClick(AdRules.SKIP,true,true,true),"ignore reward prompt");
-        check(AdRules.slot("","NativeVideoAdView") && AdRules.landing("点击到落地页或三方APP"),"real splash sample");
+        check(AdRules.protectedPrompt("观看30s广告后播放剧集") && !AdRules.modalPrompt("观看30s广告后播放剧集") && !AdRules.canClick(AdRules.SKIP,true,true,true),"ignore reward prompt");
+        check(AdRules.modalPrompt("放弃奖励") && AdRules.modalPrompt("确认支付"),"modal prompt");
+        check(AdRules.isSlotCloseId("unified_ad_close") && AdRules.isSlotCloseId("iv_float_close") && !AdRules.isSlotCloseId("iv_close"),"slot close ids");
+        check(AdRules.slot("","NativeVideoAdView") && AdRules.landing("点击到落地页或三方APP") && AdRules.landing("摇一摇跳转详情页或第三方应用"),"real splash sample");
+        check(AdRules.badge("广告") && AdRules.badge("AM广告") && AdRules.badge("UGdesk广告") && !AdRules.badge("会员免广告") && !AdRules.badge("开通会员跳过广告"),"ad badges");
         check(AdRules.slot("rl_ad_root_view","") && AdRules.slot("gm_media_view","") && AdRules.slot("mh_video_group",""),"real series ad containers");
         check(!AdRules.slot("video_view","") && !AdRules.slot("container", ""),"leave player visible");
         check(AdRules.curtain(36,7,7,1,12000,true,true),"cover fresh welcome");

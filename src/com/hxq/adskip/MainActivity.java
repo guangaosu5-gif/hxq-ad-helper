@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
         page.setPadding(dp(20), dp(24), dp(20), dp(32));
         scroll.addView(page);
         text(page, "韩小圈广告助手", 25, R.color.ink, true);
-        text(page, "仅作用于韩小圈  ·  2.4", 14, R.color.subtle, false);
+        text(page, "仅作用于韩小圈  ·  2.5", 14, R.color.subtle, false);
 
         LinearLayout dns = card(page);
         filterState = text(dns, "本地过滤", 19, R.color.ink, true);

@@ -8,7 +8,7 @@ SDK = Path(os.environ.get('HXQ_SDK', 'D:/Android/Sdk'))
 JDK = Path(os.environ.get('HXQ_JDK', 'C:/Program Files/Android/Android Studio/jbr')) / 'bin'
 BT = SDK / 'build-tools/36.0.0'
 LIB = SDK / 'platforms/android-36/android.jar'
-OUT = BASE / 'release' / '2.4'
+OUT = BASE / 'release' / '2.5'
 OUT.mkdir(exist_ok=True, parents=True)
 TEMP = BASE / 'build-v2'
 TEMP.mkdir(exist_ok=True)
@@ -73,9 +73,9 @@ with tempfile.TemporaryDirectory(dir=TEMP) as tmp:
         print('Same signing certificate as v1')
     execute(BT/'zipalign.exe','-c','-P','16','4',tree/'signed.apk')
     badging = execute(BT/'aapt2.exe','dump','badging',tree/'signed.apk',quiet=True)
-    if "name='com.hxq.adskip' versionCode='6' versionName='2.4'" not in badging or "targetSdkVersion:'36'" not in badging: raise SystemExit('Unexpected manifest')
+    if "name='com.hxq.adskip' versionCode='7' versionName='2.5'" not in badging or "targetSdkVersion:'36'" not in badging: raise SystemExit('Unexpected manifest')
     print(badging.splitlines()[0])
-    result = OUT/'韩小圈广告助手-2.4.apk'
+    result = OUT/'韩小圈广告助手-2.5.apk'
     shutil.copyfile(tree/'signed.apk',result)
     digest = hashlib.sha256(result.read_bytes()).hexdigest()
     print(result.name, result.stat().st_size, digest)

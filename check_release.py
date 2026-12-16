@@ -4,15 +4,15 @@ import os, hashlib, re, sys, zipfile
 from xml.etree import ElementTree as ET
 sys.stdout.reconfigure(encoding='utf-8')
 base = Path(__file__).resolve().parent
-out = base / 'release/2.4'
-apk = out / '韩小圈广告助手-2.4.apk'
+out = base / 'release/2.5'
+apk = out / '韩小圈广告助手-2.5.apk'
 assert hashlib.sha256(apk.read_bytes()).hexdigest() == (out/'SHA256.txt').read_text(encoding='utf-8').split()[0]
 with zipfile.ZipFile(apk) as z:
     assert z.testzip() is None
     assert {'classes.dex','AndroidManifest.xml','res/xml/accessibility_service_config.xml','resources.arsc'} <= set(z.namelist())
     assert not any(s.startswith(('lib/','assets/')) for s in z.namelist())
     data = z.read('classes.dex')
-    for x in (b'com.babycloud.hanju',b'192.0.2.2',b'adsdk.vivo.com.cn',b'maplehaze.cn',b'dmrtb.com',b'funlinkads.com',b'addAllowedApplication',b'attachAccessibilityOverlayToWindow'):
+    for x in (b'com.babycloud.hanju',b'192.0.2.2',b'119.29.29.29',b'adsdk.vivo.com.cn',b'maplehaze.cn',b'dmrtb.com',b'funlinkads.com',b'addAllowedApplication',b'attachAccessibilityOverlayToWindow'):
         assert x in data, x
     for x in (b'getWindows\x00',b'dispatchGesture',b'TokenRewardAd',b'frida',b'addDisallowedApplication',b'WRITE_SECURE_SETTINGS',b'HXQ_AUDIT'):
         assert x not in data,x
@@ -38,13 +38,13 @@ for theme in ['values/strings.xml','values-night/night.xml']:
 code = base/'src/com/hxq/adskip'
 src = (code/'DnsPacket.java').read_text(encoding='utf-8')
 print('Active rule count:',len(set(re.findall(r'"([a-z0-9.-]+)"',src.split('private static final Set<String> ZONES')[1].split('static int ruleCount')[0]))))
-source = out/'韩小圈广告助手-2.4-源码.zip'
+source = out/'韩小圈广告助手-2.5-源码.zip'
 files = [base/'AndroidManifest.xml',base/'build_v2.py',*sorted((base/'src').rglob('*.java')),*sorted((base/'res').rglob('*.xml')),*sorted((base/'res').rglob('*.webp')),*sorted((base/'tests').rglob('*.java'))]
 with zipfile.ZipFile(source,'w',compression=zipfile.ZIP_DEFLATED) as z:
     for f in files:
         z.write(f,f.relative_to(base).as_posix())
     z.write(out/'使用说明.md','使用说明.md')
-    z.writestr('BUILD.md','# 构建 2.4\n\nWindows / Python 3.9+ / JDK 17+ / Android SDK 平台 36 与构建工具 36.0.0。用 HXQ_SDK、HXQ_JDK 指定安装目录。\n\n执行 `python -B build_v2.py --unsigned` 进行规则测试和临时编译。正式签名时设置 HXQ_KEYSTORE 指向自己的密钥库，使用相同的密钥和库口令。设置 HXQ_STORE_PASS 或通过终端输入，执行 `python -B build_v2.py`。使用独立签名的构建需独立的应用标识或先移除旧助手。源码包排除了签名材料。\n')
+    z.writestr('BUILD.md','# 构建 2.5\n\nWindows / Python 3.9+ / JDK 17+ / Android SDK 平台 36 与构建工具 36.0.0。用 HXQ_SDK、HXQ_JDK 指定安装目录。\n\n执行 `python -B build_v2.py --unsigned` 进行规则测试和临时编译。正式签名时设置 HXQ_KEYSTORE 指向自己的密钥库，使用相同的密钥和库口令。设置 HXQ_STORE_PASS 或通过终端输入，执行 `python -B build_v2.py`。使用独立签名的构建需独立的应用标识或先移除旧助手。源码包排除了签名材料。\n')
 with zipfile.ZipFile(source) as z:
     assert z.testzip() is None
     assert not any(f.endswith(('.keystore','.bat','.apk','.png','.log')) for f in z.namelist())

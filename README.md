@@ -8,17 +8,17 @@
 
 ---
 
-## 核心功能（v2.4）
+## 核心功能（v2.5）
 
-1. **单应用本地 DNS 过滤（`VpnService`）**
-   - 仅通过 `addAllowedApplication("com.babycloud.hanju")` 接管韩小圈的虚拟 DNS 查询（`192.0.2.2/32`），**普通网络与视频流直连当前 Wi-Fi / 5G，其他所有 App 完全不受影响**。
+1. **单应用本地 DNS 过滤（`VpnService` · 适配真机与 MuMu 等模拟器）**
+   - 仅通过 `addAllowedApplication("com.babycloud.hanju")` 接管韩小圈的虚拟主备 DNS（`192.0.2.2/32`、`192.0.2.3/32`）及模拟器系统层注入的公共 DNS 单主机路由（`119.29.29.29`、`223.5.5.5`、`114.114.114.114`、`8.8.8.8`、`10.0.2.3` 等 `/32`），**普通网络与视频流直连当前 Wi-Fi / 5G，其他所有 App 完全不受影响**。
    - 内置 **147 条**纯广告域名规则（穿山甲/GroMore、优量汇、快手、百度、vivo、荣耀、枫岚、多盟 UGdesk、纵量、泛连、阿里汇川、章鱼、倍孜、Menta、LeadmoAd、Buluken、1RTB、Sigmob、京媒、酷盈、聚推、云动、旺脉、趣盟等）。
-   - 采用 1 秒短负缓存与 128 并发查询，兼顾防重试风暴与快速切换。
+   - 采用规范保留问题区的毫秒级 `NXDOMAIN` + 1 秒短负缓存与 128 并发查询，兼顾防重试风暴、零假超时与快速切换。
 2. **一键临时放行 30 秒（解锁 1080P / 激励剧集）**
    - 在**通知栏**与**助手首页**提供「放行 30 秒（解锁 1080P）」按钮，不退出视频、不断开 VPN 即可临时放行激励广告（同时自动暂停页面辅助），30 秒后自动恢复全广告拦截，也可随时点「立即恢复拦截」。
 3. **页面辅助（`AccessibilityService`，可选）**
-   - 仅在韩小圈前台运行，严格按白名单自动点击明确广告跳过/关闭按钮及右下角悬浮红包关闭按钮（`iv_float_close`），主动避让下载、支付、开通会员与激励奖励提示。
-   - **Android 14+ 广告遮挡**：使用 `SurfaceControlViewHost` + `attachAccessibilityOverlayToWindow` 遮挡启动页（最多 12 秒，进首页自动移除）与已识别广告位，轻触可暂时显示 60 秒。
+   - 仅在韩小圈前台运行，严格按白名单自动点击明确广告跳过/关闭按钮、剧集页广告占位关闭（`unified_ad_close`）及右下角悬浮红包关闭按钮（`iv_float_close`），主动避让下载、支付、开通会员与激励奖励提示。
+   - **Android 14–16（含 Android 15 MuMu 模拟器）广告遮挡**：使用 `createWindowContext(TYPE_ACCESSIBILITY_OVERLAY)` + `SurfaceControlViewHost` + `attachAccessibilityOverlayToWindow` 遮挡启动页（最多 12 秒，进首页自动移除）与已识别广告位，轻触可暂时显示 60 秒。
 
 ---
 

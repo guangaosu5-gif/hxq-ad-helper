@@ -413,9 +413,9 @@
         <p class="tagline">轻量、开源、免 Root 的 Android 单应用本地 DNS 过滤与页面辅助工具。不改原版安装包，普通网络与视频直连，所有处理均在本机完成。</p>
 
         <div class="badges">
-          <span class="badge" id="latestBadge">最新版本 v2.4</span>
+          <span class="badge" id="latestBadge">最新版本 v2.5</span>
           <span class="badge neutral" id="sizeBadge">106 KB</span>
-          <span class="badge neutral">Android 10–16</span>
+          <span class="badge neutral">Android 10–16 · 真机/模拟器</span>
           <span class="badge neutral">147 条广告规则</span>
           <span class="badge neutral">MIT 开源</span>
         </div>
@@ -427,10 +427,10 @@
           </div>
 
           <div class="cta-row">
-            <a id="primaryDownload" class="btn btn-primary" href="./downloads/hxq-ad-helper-2.4.apk" download="韩小圈广告助手-2.4.apk">
+            <a id="primaryDownload" class="btn btn-primary" href="./downloads/hxq-ad-helper-2.5.apk" download="韩小圈广告助手-2.5.apk">
               ⬇ 立即下载 APK（直连线路）
             </a>
-            <a id="githubDownload" class="btn btn-secondary" href="https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.4/hxq-ad-helper-2.4.apk" target="_blank" rel="noopener">
+            <a id="githubDownload" class="btn btn-secondary" href="https://github.com/guangaosu5-gif/hxq-ad-helper/releases/download/v2.5/hxq-ad-helper-2.5.apk" target="_blank" rel="noopener">
               GitHub Releases 线路
             </a>
           </div>
@@ -442,7 +442,7 @@
           </div>
 
           <div class="sha-bar" id="shaBox">
-            SHA-256: 791609669e9f10013754aca9426879a7cd7dc067218d6466a2fda08a48484ced
+            SHA-256: 151283b30e6f0f4d3b5c2a9c0e0320b708ff6ca26e16afad379caa5e2be48d8b
           </div>
         </div>
       </div>
@@ -525,16 +525,16 @@
   <script>
     const REPO = 'guangaosu5-gif/hxq-ad-helper';
     const LOCAL_BUNDLED = {
-      tag: 'v2.4',
-      name: 'v2.4（当前推荐 · 147 条规则 + 30秒放行 + 新图标）',
-      date: '2026-12-12',
+      tag: 'v2.5',
+      name: 'v2.5（当前推荐 · 适配 MuMu 模拟器 + DNS 全面提速）',
+      date: '2026-12-16',
       size: '106 KB',
-      sha256: '791609669e9f10013754aca9426879a7cd7dc067218d6466a2fda08a48484ced',
-      directUrl: './downloads/hxq-ad-helper-2.4.apk',
-      githubUrl: `https://github.com/${REPO}/releases/download/v2.4/hxq-ad-helper-2.4.apk`,
-      releaseUrl: `https://github.com/${REPO}/releases/tag/v2.4`,
-      filename: '韩小圈广告助手-2.4.apk',
-      summary: '实机流量审计新增 34 条广告域名（共 147 条）、自动关闭右下角红包浮窗、30 秒一键放行解锁 1080P、1 秒短负缓存与白玉翠绿立体环图标。'
+      sha256: '151283b30e6f0f4d3b5c2a9c0e0320b708ff6ca26e16afad379caa5e2be48d8b',
+      directUrl: './downloads/hxq-ad-helper-2.5.apk',
+      githubUrl: `https://github.com/${REPO}/releases/download/v2.5/hxq-ad-helper-2.5.apk`,
+      releaseUrl: `https://github.com/${REPO}/releases/tag/v2.5`,
+      filename: '韩小圈广告助手-2.5.apk',
+      summary: '修复 DNS 拦截回包超时 Bug（启动与加载全面提速）、适配 MuMu 等模拟器注入公共 DNS 过滤、修复 Android 15 遮挡层及剧集页底部广告自动关闭。'
     };
 
     let versions = [LOCAL_BUNDLED];
@@ -676,7 +676,7 @@
           renderAll();
         }
       })
-      .catch(() => { /* Keep embedded v2.4 fallback cleanly */ });
+      .catch(() => { /* Keep embedded v2.5 fallback cleanly */ });
   </script>
 </body>
 </html>

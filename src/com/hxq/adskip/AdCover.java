@@ -1,6 +1,7 @@
 package com.hxq.adskip;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
@@ -9,6 +10,7 @@ import android.view.Display;
 import android.view.Gravity;
 import android.view.SurfaceControl;
 import android.view.SurfaceControlViewHost;
+import android.view.WindowManager;
 import android.widget.TextView;
 
 /** Android 14+. The surface follows one app window and cannot float over other apps. */
@@ -24,8 +26,9 @@ final class AdCover {
         try {
             Display screen = service.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
             if (screen == null || box.isEmpty()) return false;
-            host = new SurfaceControlViewHost(service, screen, (IBinder)null);
-            TextView label = new TextView(service);
+            Context ui = service.createWindowContext(screen, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, null);
+            host = new SurfaceControlViewHost(ui, screen, new android.os.Binder());
+            TextView label = new TextView(ui);
             label.setText(welcome ? "等待韩小圈首页\n\n轻触显示启动画面" : "已隐藏广告  ·  轻触显示");
             label.setContentDescription(welcome ? "已遮挡启动画面，点按恢复显示" : "广告区域已遮挡，点按恢复显示");
             label.setTextSize(14);
@@ -46,6 +49,7 @@ final class AdCover {
             return true;
         } catch (RuntimeException e) {
             close();
+            android.util.Log.w("HXQ_SKIP", "cover error: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             AdSkipService.note("此系统未能显示遮挡层");
             return false;
         }

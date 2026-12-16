@@ -82,7 +82,7 @@ public final class AdSkipService extends AccessibilityService {
             if (page.frame.isEmpty()) { hide(); return; }
             page.inspect(root, 0);
             long now = SystemClock.uptimeMillis();
-            if (page.prompt || page.truncated || !enabled()) { hide(); return; }
+            if (page.modal || page.truncated || !enabled()) { hide(); return; }
             boolean isSplash = page.id == splash;
             boolean clicked = false;
             if (now >= clickAfter) {
@@ -131,7 +131,11 @@ public final class AdSkipService extends AccessibilityService {
         Rect f = p.frame;
         if (r.isEmpty() || !f.contains(r) || r.width() > f.width() * 0.5 || r.height() > f.height() * 0.22) return false;
         boolean corner = r.centerX() > f.left + f.width() * 0.60 && r.centerY() < f.top + f.height() * 0.30;
-        if (!AdRules.canClick(buttonKind(n), launch || p.landing || p.badge || p.ad != null, corner, p.prompt)) return false;
+        int kind = buttonKind(n);
+        String viewId = AdRules.id(n.getViewIdResourceName());
+        boolean allow = AdRules.canClick(kind, launch || p.landing || p.badge || p.ad != null, corner, p.prompt)
+                || (!p.modal && kind == AdRules.CLOSE && AdRules.isSlotCloseId(viewId));
+        if (!allow) return false;
         // A large parent or an adjacent 'open' button can be the ad's landing page.
         if (!n.isClickable()) {
             AccessibilityNodeInfo parent = n.getParent();
@@ -152,18 +156,19 @@ public final class AdSkipService extends AccessibilityService {
         final Rect frame;
         final ArrayList<AccessibilityNodeInfo> buttons = new ArrayList<>();
         int visits;
-        boolean badge, landing, prompt, truncated;
+        boolean badge, landing, prompt, modal, truncated;
         Rect ad;
         Page(AccessibilityNodeInfo root) { id = root.getWindowId(); frame = bounds(root); }
 
         void inspect(AccessibilityNodeInfo n, int depth) {
-            if (prompt || truncated || !valid(n, id)) return;
+            if (modal || truncated || !valid(n, id)) return;
             if (depth > 48 || ++visits > 400) { truncated = true; return; }
             if (n.isPassword() || n.isEditable()) return;
             if (n.isVisibleToUser()) {
                 String text = AdRules.compact(n.getText()), desc = AdRules.compact(n.getContentDescription());
                 String view = AdRules.id(n.getViewIdResourceName());
-                if (AdRules.protectedPrompt(text) || AdRules.protectedPrompt(desc)) { prompt = true; return; }
+                if (AdRules.modalPrompt(text) || AdRules.modalPrompt(desc)) { modal = true; prompt = true; return; }
+                if (AdRules.protectedPrompt(text) || AdRules.protectedPrompt(desc)) prompt = true;
                 boolean logo = AdRules.badge(text) || AdRules.badge(desc);
                 badge |= logo;
                 landing |= AdRules.landing(text) || AdRules.landing(desc);
@@ -181,7 +186,7 @@ public final class AdSkipService extends AccessibilityService {
             }
             int count = n.getChildCount();
             if (count > 400) { truncated = true; return; }
-            for (int i = 0; i < count && !prompt && !truncated; ++i) inspect(n.getChild(i), depth + 1);
+            for (int i = 0; i < count && !modal && !truncated; ++i) inspect(n.getChild(i), depth + 1);
         }
 
         boolean mark(Rect r) {

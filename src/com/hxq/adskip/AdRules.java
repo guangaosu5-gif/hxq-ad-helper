@@ -43,17 +43,28 @@ final class AdRules {
         if (known) return id.contains("skip") ? SKIP : CLOSE;
         return a == SHORT || b == SHORT ? SHORT : NONE;
     }
-    static boolean badge(String s) { return s.equals("广告") || s.equalsIgnoreCase("UGdesk广告"); }
+    static boolean badge(String s) {
+        return s.equals("广告") || s.equalsIgnoreCase("UGdesk广告")
+                || (s.endsWith("广告") && s.length() <= 6 && !s.contains("免")
+                && !s.contains("跳过") && !s.contains("关闭") && !s.contains("看"));
+    }
     static boolean slot(String id, String desc) {
         return desc.equals("NativeVideoAdView") || ID_AREA.matcher(id).matches();
     }
     static boolean landing(String s) {
-        return s.contains("点击到落地页") || s.contains("点击跳转至网页") || s.contains("摇一摇或点击了解详情");
+        return s.contains("点击到落地页") || s.contains("点击跳转至网页") || s.contains("摇一摇或点击了解详情")
+                || s.contains("跳转详情页或第三方应用") || s.contains("跳转到详情页或第三方应用") || s.contains("跳转至详情页或第三方应用");
+    }
+    static boolean modalPrompt(String s) {
+        return s.equals("确认支付") || s.contains("后可领取") || s.contains("同意并继续")
+                || s.contains("放弃奖励") || s.contains("继续观看广告") || s.contains("奖励将在") || s.contains("秒后获得奖励");
     }
     static boolean protectedPrompt(String s) {
-        return s.equals("立即观看") || s.equals("会员免广告") || s.equals("确认支付") || s.contains("后可领取")
-                || s.contains("同意并继续") || s.contains("观看广告解锁") || s.contains("广告后播放剧集")
-                || s.contains("放弃奖励") || s.contains("继续观看广告") || s.contains("奖励将在") || s.contains("秒后获得奖励");
+        return modalPrompt(s) || s.equals("立即观看") || s.equals("会员免广告")
+                || s.contains("观看广告解锁") || s.contains("广告后播放剧集");
+    }
+    static boolean isSlotCloseId(String id) {
+        return id.equals("unified_ad_close") || id.equals("iv_float_close");
     }
     static boolean canClick(int kind, boolean adContext, boolean topRight, boolean protectedPrompt) {
         return !protectedPrompt && (kind == SKIP || kind == CLOSE || (kind == SHORT && adContext && topRight));

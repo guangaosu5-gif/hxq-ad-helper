@@ -5,10 +5,24 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** IPv4/UDP for the single local DNS address routed to the TUN. */
+/** IPv4/UDP for the local virtual DNS and emulator-injected fallback DNS addresses routed to TUN. */
 final class DnsPacket {
     static final String LOCAL = "192.0.2.1";
     static final String DNS = "192.0.2.2";
+    static final String DNS2 = "192.0.2.3";
+    // Virtual DNS + pure public/emulator fallback DNS IPs (e.g. MuMu injects 119.29.29.29 into netd).
+    static final String[] ROUTED_DNS = {
+            DNS, DNS2,
+            "119.29.29.29", "223.5.5.5", "223.6.6.6",
+            "114.114.114.114", "114.114.115.115",
+            "8.8.8.8", "8.8.4.4", "10.0.2.3"
+    };
+    private static final int[] ROUTED_IPS = {
+            0xc0000202, 0xc0000203,
+            0x771d1d1d, 0xdf050505, 0xdf060606,
+            0x72727272, 0x72727373,
+            0x08080808, 0x08080404, 0x0a000203
+    };
     static final int MTU = 8192;
     // Only ad-specific zones. Never blanket-block shared video CDNs or app domains.
     private static final Set<String> ZONES = new HashSet<>(Arrays.asList(
@@ -78,11 +92,17 @@ final class DnsPacket {
         block = blocked(host);
     }
 
+    private static boolean routedDnsIp(int ip) {
+        for (int target : ROUTED_IPS) if (ip == target) return true;
+        return false;
+    }
+
     static DnsPacket parse(byte[] p, int n) {
         if (n < 45 || n > p.length || n > MTU || (p[0] & 0xf0) != 0x40 || p[9] != 17) return null;
         int ip = (p[0] & 15) * 4;
+        int dstIp = (u16(p, 16) << 16) | u16(p, 18);
         if (ip < 20 || ip + 25 > n || u16(p, 2) != n || (u16(p, 6) & 0x3fff) != 0
-                || u16(p, 16) != 0xc000 || u16(p, 18) != 0x0202 || u16(p, ip + 2) != 53
+                || !routedDnsIp(dstIp) || u16(p, ip + 2) != 53
                 || u16(p, ip + 4) != n - ip || u16(p, ip) == 0) return null;
         int dns = ip + 8;
         // Accept a single ordinary question, with or without EDNS. Reject compressed or malformed names.
@@ -123,7 +143,8 @@ final class DnsPacket {
         byte[] data = Arrays.copyOf(request, questionEnd + 34);
         data[2] = (byte)(0x80 | (request[2] & 1));
         data[3] = (byte)(0x83 | (request[3] & 16));
-        Arrays.fill(data, 6, data.length, (byte)0);
+        Arrays.fill(data, 6, 12, (byte)0);
+        Arrays.fill(data, questionEnd, data.length, (byte)0);
         put16(data, 8, 1);
         int i = questionEnd;
         put16(data, i, 0xc00c); put16(data, i + 2, 6); put16(data, i + 4, 1);

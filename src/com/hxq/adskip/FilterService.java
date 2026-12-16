@@ -87,9 +87,10 @@ public final class FilterService extends VpnService {
             Builder b = new Builder().setSession("韩小圈 · 本地广告过滤")
                     .addAllowedApplication(AdRules.APP)
                     .setMtu(DnsPacket.MTU).addAddress(DnsPacket.LOCAL, 32)
-                    .addDnsServer(DnsPacket.DNS).addRoute(DnsPacket.DNS, 32)
+                    .addDnsServer(DnsPacket.DNS).addDnsServer(DnsPacket.DNS2)
                     .allowFamily(OsConstants.AF_INET6).setBlocking(false)
                     .setConfigureIntent(openIntent());
+            for (String dnsIp : DnsPacket.ROUTED_DNS) b.addRoute(dnsIp, 32);
             ParcelFileDescriptor fd = b.establish();
             if (fd == null) {
                 shutdown("连接未建立，请检查 VPN 设置");
@@ -167,12 +168,27 @@ public final class FilterService extends VpnService {
         }
     }
 
+    private Network physicalNetwork() {
+        Network net = connectivity.getActiveNetwork();
+        NetworkCapabilities caps = net == null ? null : connectivity.getNetworkCapabilities(net);
+        if (caps != null && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return net;
+        Network fallback = null;
+        for (Network candidate : connectivity.getAllNetworks()) {
+            NetworkCapabilities c = connectivity.getNetworkCapabilities(candidate);
+            if (c == null || c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                    || !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
+            if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return candidate;
+            if (fallback == null) fallback = candidate;
+        }
+        return fallback;
+    }
+
     private void resolve(ParcelFileDescriptor fd, DnsPacket packet) {
         if (tunnel != fd) return;
         // This UID is outside the allowlist. Bind each query to the current physical network.
-        Network net = connectivity.getActiveNetwork();
-        NetworkCapabilities caps = net == null ? null : connectivity.getNetworkCapabilities(net);
-        if (caps == null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || pending.size() >= 128) {
+        Network net = physicalNetwork();
+        if (net == null || pending.size() >= 128) {
             fail(fd, packet);
             return;
         }
